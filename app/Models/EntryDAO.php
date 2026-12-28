@@ -931,12 +931,14 @@ class FreshRSS_EntryDAO extends Minz_ModelPdo {
 				 *	hash:string,is_read:bool,is_favorite:bool,id_feed:int,tags:string,attributes:?string} $row */
 				yield $row;
 			}
+			$this->readError = $this->readError || $stm->errorCode() !== PDO::ERR_NONE;
 		} else {
 			$info = $this->pdo->errorInfo();
 			/** @var array{0:string,1:int,2:string} $info */
 			if ($this->autoUpdateDb($info)) {
 				yield from $this->selectAll($order, $limit, $offset);
 			} else {
+				$this->readError = true;
 				Minz_Log::error(__METHOD__ . ' error: ' . json_encode($info));
 			}
 		}

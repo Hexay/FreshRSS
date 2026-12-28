@@ -30,6 +30,9 @@ class Minz_ModelPdo {
 
 	protected ?string $current_user = null;
 
+	/** Set to true when a `select…()` function used by `FreshRSS_DatabaseDAO::dbCopy()` could not read all its rows */
+	public bool $readError = false;
+
 	/**
 	 * @throws Minz_ConfigurationNamespaceException
 	 * @throws Minz_PDOConnectionException
@@ -157,8 +160,8 @@ class Minz_ModelPdo {
 		return $this->pdo->inTransaction();
 	}
 
-	public function commit(): void {
-		$this->pdo->commit();
+	public function commit(): bool {
+		return $this->pdo->commit();
 	}
 
 	public function rollBack(): void {

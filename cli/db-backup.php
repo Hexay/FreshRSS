@@ -22,7 +22,8 @@ if (!empty($cliOptions->errors)) {
 foreach (FreshRSS_user_Controller::listUsers() as $username) {
 	$username = cliInitUser($username);
 	$filename = DATA_PATH . '/users/' . $username . '/backup.sqlite';
-	@unlink($filename);
+	$tmpFilename = $filename . '.tmp';
+	@unlink($tmpFilename);
 	$verbose = !$cliOptions->quiet;
 
 	if ($verbose) {
@@ -30,7 +31,7 @@ foreach (FreshRSS_user_Controller::listUsers() as $username) {
 	}
 
 	$databaseDAO = FreshRSS_Factory::createDatabaseDAO($username);
-	$ok &= $databaseDAO->dbCopy($filename, FreshRSS_DatabaseDAO::SQLITE_EXPORT, false, $verbose);
+	$ok &= $databaseDAO->dbCopy($tmpFilename, FreshRSS_DatabaseDAO::SQLITE_EXPORT, false, $verbose) && rename($tmpFilename, $filename);
 }
 
 done((bool)$ok);

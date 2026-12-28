@@ -386,12 +386,14 @@ class FreshRSS_FeedDAO extends Minz_ModelPdo {
 				$row['httpAuth'] = base64_decode($row['httpAuth'] ?? '', true) ?: '';
 				yield $row;
 			}
+			$this->readError = $this->readError || $stm->errorCode() !== PDO::ERR_NONE;
 		} else {
 			$info = $this->pdo->errorInfo();
 			/** @var array{0:string,1:int,2:string} $info */
 			if ($this->autoUpdateDb($info)) {
 				yield from $this->selectAll();
 			} else {
+				$this->readError = true;
 				Minz_Log::error(__METHOD__ . ' error: ' . json_encode($info));
 			}
 		}

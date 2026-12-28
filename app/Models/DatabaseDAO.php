@@ -461,7 +461,7 @@ class FreshRSS_DatabaseDAO extends Minz_ModelPdo {
 			$idMaps['f' . $feed['id']] = $feedId;
 		}
 		$feedTo->sqlResetSequence();
-		$catTo->commit();
+		$ok = $catTo->commit();
 
 		$nbEntries = $entryFrom->count();
 		$n = 0;
@@ -491,7 +491,7 @@ class FreshRSS_DatabaseDAO extends Minz_ModelPdo {
 			}
 		}
 		if ($entryTo->inTransaction()) {
-			$entryTo->commit();
+			$ok = $entryTo->commit() && $ok;
 		}
 		$feedTo->updateCachedValues();
 
@@ -516,8 +516,11 @@ class FreshRSS_DatabaseDAO extends Minz_ModelPdo {
 			}
 		}
 		$tagTo->sqlResetSequence();
-		$tagTo->commit();
+		$ok = $tagTo->commit() && $ok;
 
+		if (!$ok || $nbEntries < 0 || $catFrom->readError || $feedFrom->readError || $entryFrom->readError || $tagFrom->readError) {
+			return self::stdError('Error: some data could not be copied, so the SQLite copy is incomplete: ' . $filename);
+		}
 		return true;
 	}
 

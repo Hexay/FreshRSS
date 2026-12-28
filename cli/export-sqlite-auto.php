@@ -53,6 +53,7 @@ foreach (FreshRSS_user_Controller::listUsers() as $username) {
 	$ok = $ok && $exported;
 
 	if (!$exported) {
+		@unlink($filename);
 		continue;
 	}
 

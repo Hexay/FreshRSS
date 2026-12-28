@@ -151,6 +151,7 @@ class FreshRSS_TagDAO extends Minz_ModelPdo {
 			SQL;
 		$stm = $this->pdo->query($sql);
 		if ($stm === false) {
+			$this->readError = true;
 			Minz_Log::error('SQL error ' . __METHOD__ . json_encode($this->pdo->errorInfo()));
 			return;
 		}
@@ -158,6 +159,7 @@ class FreshRSS_TagDAO extends Minz_ModelPdo {
 			/** @var array{id:int,name:string,attributes?:array<string,mixed>} $row */
 			yield $row;
 		}
+		$this->readError = $this->readError || $stm->errorCode() !== PDO::ERR_NONE;
 	}
 
 	/** @return Traversable<array{id_tag:int,id_entry:int|numeric-string}> */
@@ -167,6 +169,7 @@ class FreshRSS_TagDAO extends Minz_ModelPdo {
 			SQL;
 		$stm = $this->pdo->query($sql);
 		if ($stm === false) {
+			$this->readError = true;
 			Minz_Log::error('SQL error ' . __METHOD__ . json_encode($this->pdo->errorInfo()));
 			return;
 		}
@@ -174,6 +177,7 @@ class FreshRSS_TagDAO extends Minz_ModelPdo {
 			/** @var array{id_tag:int,id_entry:int|numeric-string} $row */
 			yield $row;
 		}
+		$this->readError = $this->readError || $stm->errorCode() !== PDO::ERR_NONE;
 	}
 
 	public function updateEntryTag(int $oldTagId, int $newTagId): int|false {
